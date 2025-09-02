@@ -1,0 +1,15 @@
+{
+  "name": "postgres-staging-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "admin",
+    "database.password": "AdminPass",
+    "database.dbname": "crypto",
+    "plugin.name": "pgoutput",
+    "table.include.list": "public.staging",
+    "database.server.name": "pg_crypto_server",
+    "topic.prefix": "pg_crypto"
+  }
+}

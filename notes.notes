@@ -1,0 +1,10 @@
+[2025-09-02]
+Notes:
+
+# register postgres connector
+curl -X POST -H "Content-Type: application/json" --data @src/postgres-staging-connector.json http://localhost:8083/connectors
+
+
+Ideas:
+TODO:
+Activity Log:
