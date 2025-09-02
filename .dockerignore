@@ -1,0 +1,27 @@
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore virtual environments
+.venv/
+venv/
+env/
+
+# Ignore uv specific cache (if you use it)
+.uv/
+
+# Ignore git
+.git
+.gitignore
+
+# Ignore editor/OS junk
+*.swp
+*.swo
+.DS_Store
+.idea/
+.vscode/
+
+# Ignore local configs
+.env

@@ -1,0 +1,47 @@
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: pg_crypto
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: AdminPass
+      POSTGRES_DB: crypto
+    ports:
+      - "54321:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_web
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: adminPass123
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+  
+  app:
+    container_name: crypto_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./src:/app/src
+    environment:
+      POSTGRES_CONN_URI: "postgresql://admin:AdminPass@postgres:5432/crypto"
+    depends_on:
+      - postgres
+      - pgadmin
+    command: uv run src/crypto.py
+
+volumes:
+  postgres_data:
+  pgadmin_data:
