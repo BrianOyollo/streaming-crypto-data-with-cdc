@@ -12,6 +12,8 @@ services:
       - "54321:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - crypto_net
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -21,11 +23,13 @@ services:
       - "8080:80"
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@gmail.com
-      PGADMIN_DEFAULT_PASSWORD: adminPass123
+      PGADMIN_DEFAULT_PASSWORD: AdminPass
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
       - postgres
+    networks:
+      - crypto_net
 
   
   app:
@@ -40,7 +44,15 @@ services:
     depends_on:
       - postgres
       - pgadmin
+    networks:
+      - crypto_net
     command: uv run src/crypto.py
+
+
+
+networks:
+  crypto_net:
+    name: crypto_project_net
 
 volumes:
   postgres_data:

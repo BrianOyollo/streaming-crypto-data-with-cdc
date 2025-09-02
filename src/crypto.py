@@ -4,9 +4,7 @@ import os
 import pandas as pd
 from datetime import datetime
 from sqlalchemy import create_engine
-
-
-
+from apscheduler.schedulers.blocking import BlockingScheduler
 
 
 def extract(base_url, symbols: list) -> list:
@@ -77,4 +75,6 @@ if __name__ == "__main__":
     connection_str = os.getenv("POSTGRES_CONN_URI")
     # connection_str = "postgresql://postgres:postgres@localhost:5432/crypto"
 
-    pipeline(base_url, symbols, connection_str)
+    scheduler = BlockingScheduler()
+    scheduler.add_job(lambda:pipeline(base_url, symbols, connection_str), "interval", minutes=2)
+    scheduler.start()
