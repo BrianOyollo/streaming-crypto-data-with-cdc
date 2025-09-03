@@ -1,10 +1,69 @@
 [2025-09-02]
 Notes:
 
-# register postgres connector
+## register postgres connector
 curl -X POST -H "Content-Type: application/json" --data @src/postgres-staging-connector.json http://localhost:8083/connectors
+curl -X POST -H "Content-Type: application/json" --data @src/cassandra-staging-connector.json http://localhost:8083/connectors
 
+## check connector status
+ curl -s http://localhost:8083/connectors/cassandra-sink/status
+ curl -s http://localhost:8083/connectors/postgres-staging-connector/status
+
+## delete connector
+curl -X DELETE http://localhost:8083/connectors/cassandra-sink
+curl -X DELETE http://localhost:8083/connectors/postgres-staging-connector
+ 
+
+"transforms": "unwrap",
+"transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState"
 
 Ideas:
 TODO:
 Activity Log:
+
+
+[2025-09-03]
+Notes:
+
+## About Single Message Transformation (SMT)
+- debezium emits full details of the original database event
+- some consumers e.g sink connectors expect a simplified, formatted messages (original message from kafka is too complex)
+- Debezium offers SMT that can be used to simplify the message. 
+- You can simplify the message in the debezium connector though it's better to maintain the detailed format
+- Recommended approach is to simplify in the sink connector
+- read more here: https://debezium.io/documentation/reference/stable/transformations/event-flattening.html
+
+## Cassandra basics
+- cassandra uses partitioning key - decides which node the data will be stored in
+- also uses clustering columns - sort row in each partition
+- by default, the first column in the PRIMARY KEY def is the partition key e.g PRIMARY KEY(user_id, order_id). All others are clustering columns
+- partitioning key can also be a composite key e.g PRIMARY KEY((user_id,order_id), order_date)
+
+
+# cassandra docker
+- load cassandra settings from .cql file after container starts
+docker exec -i <container_name> cqlsh < db_scripts/trial.cql
+
+- interact with cassandra db
+docker exec -it crypto_cassandra cqlsh
+
+- run the crypto script (app)
+docker compose run app uv run src/crypto.py
+
+
+Ideas:
+ -- test 1:
+    make symbol the partitioning key so that all symbols data are grouped together
+    make closetime the clustering column
+
+    CREATE TABLE crypto.staging(
+        symbol TEXT,
+        mins INT,
+        price DOUBE,
+        closetime TIMESTAMP
+    );
+
+
+TODO:
+Activity Log:
+

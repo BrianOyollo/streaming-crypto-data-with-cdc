@@ -1,0 +1,16 @@
+{
+  "name": "cassandra-sink",
+  "config": {
+    "connector.class": "com.datastax.oss.kafka.sink.CassandraSinkConnector",
+    "tasks.max": "1",
+    "topics": "pg_crypto.public.staging",
+    "contactPoints": "cassandra",
+    "loadBalancing.localDc": "datacenter1",
+    "port": 9042,
+    "auth.provider": "None",
+    "ssl.provider": "None",
+    "topic.pg_crypto.public.staging.crypto.staging.mapping":"symbol=value.symbol, mins=value.mins, price=value.price, closetime=value.closetime",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState"
+  }
+}

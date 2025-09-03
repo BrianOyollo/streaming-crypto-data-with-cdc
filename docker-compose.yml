@@ -1,5 +1,14 @@
 
 services:
+
+  cassandra:
+    image: cassandra:latest
+    container_name: crypto_cassandra
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+
   postgres:
     image: postgres:latest
     container_name: pg_crypto
@@ -17,9 +26,7 @@ services:
       - "54321:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./initdb:/docker-entrypoint-initdb.d
-    networks:
-      - crypto_net
+      - ./src/postgres_initdb:/docker-entrypoint-initdb.d
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -34,8 +41,6 @@ services:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
       - postgres
-    networks:
-      - crypto_net
 
   zookeeper:
     image: debezium/zookeeper:2.7.3.Final
@@ -54,8 +59,6 @@ services:
       - zookeeper_txns:/zookeeper/txns
       - zookeeper_logs:/zookeeper/logs
       - zookeeper_conf:/zookeeper/conf
-    networks:
-      - crypto_net
 
   kafka:
     image: debezium/kafka:2.7.3.Final
@@ -66,18 +69,17 @@ services:
     ports:
       - "9092:9092"       # Kafka broker port
     environment:
-      BROKER_ID: 1                        # Unique ID for this broker
-      ZOOKEEPER_CONNECT: zookeeper:2181   # Zookeeper host:port
+      BROKER_ID: 1                         # Unique ID for this broker
+      ZOOKEEPER_CONNECT: zookeeper:2181    # Zookeeper host:port
       HOST_NAME: kafka                     # Hostname of the container
       ADVERTISED_HOST_NAME: kafka          # Hostname advertised to clients
-      HEAP_OPTS: "-Xms512M -Xmx512M"      # JVM memory settings
+      HEAP_OPTS: "-Xms512M -Xmx512M"       # JVM memory settings
       LOG_LEVEL: INFO                      # Kafka log level
     volumes:
       - kafka_data:/kafka/data            # Persistent data for topics
       - kafka_logs:/kafka/logs            # Kafka logs
       - kafka_config:/kafka/config        # Broker config files
-    networks:
-      - crypto_net
+
   
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -89,9 +91,6 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
     depends_on:
       - kafka
-    networks:
-      - crypto_net
-
 
   debezium_connect:
     image: debezium/connect:2.7.3.Final
@@ -120,12 +119,14 @@ services:
       LOG_LEVEL: "INFO"
       ENABLE_APICURIO_CONVERTERS: "false"
       ENABLE_DEBEZIUM_SCRIPTING: "false"
+      KAFKA_CONNECT_PLUGINS_DIR: "/kafka/connect/, /kafka/connect/custom_plugins"
 
     volumes:
-      - debezium_connect_logs:/kafka/logs           # Kafka Connect logs
-      - debezium_connect_config:/kafka/config       # Configuration files
-    networks:
-      - crypto_net
+      - ./src/plugins:/kafka/connect/custom_plugins
+      - debezium_connect_logs:/kafka/logs     
+      - debezium_connect_config:/kafka/config       
+
+
 
   app:
     container_name: crypto_app
@@ -133,25 +134,19 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      - ./src:/app/src
+      - ./src/app:/app/src
     environment:
       POSTGRES_CONN_URI: "postgresql://admin:AdminPass@postgres:5432/crypto"
     depends_on:
       - postgres
       - pgadmin
-    networks:
-      - crypto_net
-    command: uv run src/crypto.py
+    # command: uv run src/crypto.py
 
-
-
-networks:
-  crypto_net:
-    name: crypto_project_net
 
 volumes:
   postgres_data:
   pgadmin_data:
+  cassandra-data:
   zookeeper_data:
   zookeeper_txns:
   zookeeper_logs:
